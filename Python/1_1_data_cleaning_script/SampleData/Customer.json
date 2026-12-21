@@ -1,0 +1,79 @@
+[
+    {
+        "customer_id":101.0,
+        "full_name":"Aarav Sharma ",
+        "age":29,
+        "purchase_amount":4500.5,
+        "signup_date":null,
+        "is_active":true,
+        "city":"Bengaluru ",
+        "profile_metadata.tier":"gold",
+        "profile_metadata.points":450
+    },
+    {
+        "customer_id":101.0,
+        "full_name":"Aarav S. ",
+        "age":29,
+        "purchase_amount":4500.5,
+        "signup_date":null,
+        "is_active":true,
+        "city":"Bengaluru ",
+        "profile_metadata.tier":"platinum",
+        "profile_metadata.points":500
+    },
+    {
+        "customer_id":102.0,
+        "full_name":"Priya Nair ",
+        "age":34,
+        "purchase_amount":1299.0,
+        "signup_date":null,
+        "is_active":true,
+        "city":"Mumbai ",
+        "profile_metadata.tier":"silver",
+        "profile_metadata.points":120
+    },
+    {
+        "customer_id":103.0,
+        "full_name":"Rahul Verma ",
+        "age":41,
+        "purchase_amount":850.0,
+        "signup_date":null,
+        "is_active":false,
+        "city":"Delhi ",
+        "profile_metadata.tier":"bronze",
+        "profile_metadata.points":50
+    },
+    {
+        "customer_id":103.0,
+        "full_name":"Rahul Verma ",
+        "age":41,
+        "purchase_amount":850.0,
+        "signup_date":null,
+        "is_active":false,
+        "city":"Delhi ",
+        "profile_metadata.tier":"bronze",
+        "profile_metadata.points":50
+    },
+    {
+        "customer_id":104.0,
+        "full_name":"Ananya Roy ",
+        "age":null,
+        "purchase_amount":3200.0,
+        "signup_date":null,
+        "is_active":true,
+        "city":"NULL ",
+        "profile_metadata.tier":"gold",
+        "profile_metadata.points":320
+    },
+    {
+        "customer_id":null,
+        "full_name":"Missing ID User ",
+        "age":25,
+        "purchase_amount":100.0,
+        "signup_date":null,
+        "is_active":false,
+        "city":"Pune ",
+        "profile_metadata.tier":"bronze",
+        "profile_metadata.points":10
+    }
+]

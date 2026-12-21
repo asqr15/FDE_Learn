@@ -1,0 +1,8 @@
+ Customer ID , Full Name , Age , Purchase Amount , Signup Date , Is Active , City , Profile Metadata  
+101,  Aarav Sharma , 29 , 4,500.50 , 2026-01-15 , yes , Bengaluru , "{""tier"": ""gold"", ""points"": 450}"
+101, Aarav S. , 29 , 4500.50 , 2026-01-15 , 1 , Bengaluru , "{""tier"": ""platinum"", ""points"": 500}"
+102, Priya Nair , 34 , 1299.00 , 2026-02-20 , true , Mumbai , "{""tier"": ""silver"", ""points"": 120}"
+103, Rahul Verma , 41 , 850.00 , 2026-03-05 , false , Delhi , "{""tier"": ""bronze"", ""points"": 50}"
+103, Rahul Verma , 41 , 850.00 , 2026-03-05 , 0 , Delhi , "{""tier"": ""bronze"", ""points"": 50}"
+104, Ananya Roy , N/A , 3200.00 , 2026-03-18 , yes , NULL , "{""tier"": ""gold"", ""points"": 320}"
+, Missing ID User , 25 , 100.00 , 2026-04-01 , no , Pune , "{""tier"": ""bronze"", ""points"": 10}"
