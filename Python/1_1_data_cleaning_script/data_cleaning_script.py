@@ -170,4 +170,5 @@ source_path = "C:\\Users\\DELL\\Downloads\\FDE_Learn\\Python\\1_1_data_cleaning_
 destination_path = "C:\\Users\\DELL\\Downloads\\FDE_Learn\\Python\\1_1_data_cleaning_script\\SampleData\\Customer.json"
 
 source1 = data_clean(source_path,customer_schema,destination_path)
+print(source1.get_source_path())
 print(source1.transform(True))
