@@ -1,6 +1,6 @@
 # 2.1-fastapi-and-rest-apis
 
-Capstone work for **fde-capstone-aakash-raj** � 2.1-fastapi-and-rest-apis
+Capstone work for **fde-capstone-aakash-raj** — 2.1-fastapi-and-rest-apis
 
 ## Overview
 A multi-database Ticket & Engineer Management REST API built with **FastAPI**, **SQLite**, **LadybugDB**, and **TinyDB**. The service demonstrates polyglot persistence by combining relational transactional storage (`SQLite`), graph-based service ownership and escalation hierarchies (`LadybugDB`), and a pre-joined document read model (`TinyDB`) for fast API responses.
@@ -13,6 +13,7 @@ A multi-database Ticket & Engineer Management REST API built with **FastAPI**, *
 
 ## Features
 - **Automated Engineer Assignment:** When creating a new ticket (`ticket_id=None`), queries LadybugDB for valid owners of the target `service_name` and checks SQLite to assign an engineer with zero active tickets.
+- **Preserve Engineer on Updates:** When updating an existing ticket (`ticket_id` provided) without `engineer_id` or `engineer`, retains the ticket's currently assigned engineer from its latest log entry.
 - **Transactional Ticket & Log Upserts:** Inserts or updates `TICKETS` and creates corresponding `TICKET_LOGS` entries atomically within a single SQLite transaction.
 - **Graph Hierarchy & Ownership Management:** Dynamically creates or updates `ENGINEER` nodes and links `REPORTS_TO` manager chains and `OWNED_BY` service assignments in LadybugDB.
 - **Automatic Read-Model Sync:** Refreshes `frontend_feed.json` in TinyDB automatically after every ticket or engineer write operation.
@@ -20,9 +21,9 @@ A multi-database Ticket & Engineer Management REST API built with **FastAPI**, *
 
 ## Project Structure
 ```text
-1.4-databases/
+2.1-fastapi-and-rest-apis/
 ├── README.md
-└── main.py                 # FastAPI app, database classes, and business logic
+└── restapi.py              # FastAPI app, database classes, and business logic
 ```
 
 ## Prerequisites
@@ -77,13 +78,13 @@ pip install fastapi uvicorn pydantic tinydb ladybug
    ```
 
 2. **Start the FastAPI Server**
-   Run Uvicorn from the folder containing your script (replace `main` with your filename without `.py` if different):
+   Run Uvicorn from inside `level-1-data-foundations/module-2-modern-apis/2.1-fastapi-and-rest-apis/`:
    ```bash
-   uvicorn main:app --reload
+   uvicorn restapi:app --reload
    ```
 
 3. **Explore Interactive API Docs**
-   Open [http://127.0.0](http://127.0.0 "FastAPI Swagger UI") in your browser to test endpoints directly via Swagger UI.
+   Open `http://127.0.0` in your browser to test endpoints directly via Swagger UI.
 
 ## Notes
 - **Local Database Artifacts:** Running the app generates `transactions_db.db`, `ogg_hierarchy`, and `frontend_feed.json` locally. Ensure these runtime database files are listed in `.gitignore` before pushing to GitHub.

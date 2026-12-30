@@ -74,7 +74,7 @@ To adapt the pipeline for new columns, rules, or datasets, update the `customer_
 3. **Execute the Script**
    Run the script from your project directory:
    ```bash
-   python data_clean.py
+   python python data_cleaning_script.py
    ```
    *(Set `source1.transform(Save_json=True)` to export the cleaned DataFrame to JSON; output folders are created automatically.)*
 

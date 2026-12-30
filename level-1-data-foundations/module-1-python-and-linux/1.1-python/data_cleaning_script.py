@@ -92,7 +92,7 @@ class data_clean:
                 mapped = s.astype("string").str.strip().str.lower().map(bool_map)
                 self.data_frame[col] = mapped.astype("boolean") if dtype == "boolean" else mapped
             elif str(dtype).startswith("datetime64"):
-                dt = pd.to_datetime(s, format=dt_formats.get(col), errors="coerce")
+                dt = pd.to_datetime(s.astype("string").str.strip(), format=dt_formats.get(col), errors="coerce")
                 if col in dt_tz:
                     dt = dt.dt.tz_localize(dt_tz[col], ambiguous="NaT", nonexistent="shift_forward")
                 self.data_frame[col] = dt
@@ -166,9 +166,18 @@ customer_schema = {
     }
 }
 
-source_path = "C:\\Users\\DELL\\Downloads\\FDE_Learn\\Python\\1_1_data_cleaning_script\\SampleData\\Customer.csv"
-destination_path = "C:\\Users\\DELL\\Downloads\\FDE_Learn\\Python\\1_1_data_cleaning_script\\SampleData\\Customer.json"
+# source_path = "C:\\Users\\DELL\\Downloads\\FDE_Learn\\Python\\1_1_data_cleaning_script\\SampleData\\Customer.csv"
+# destination_path = "C:\\Users\\DELL\\Downloads\\FDE_Learn\\Python\\1_1_data_cleaning_script\\SampleData\\Customer.json"
 
-source1 = data_clean(source_path,customer_schema,destination_path)
+# source1 = data_clean(source_path,customer_schema,destination_path)
+# print(source1.get_source_path())
+# print(source1.transform(True))
+
+
+BASE_DIR = Path(__file__).resolve().parent
+source_path = str(BASE_DIR / "Customer.csv")
+destination_path = str(BASE_DIR / "Customer.json")
+
+source1 = data_clean(source_path, customer_schema, destination_path)
 print(source1.get_source_path())
 print(source1.transform(True))

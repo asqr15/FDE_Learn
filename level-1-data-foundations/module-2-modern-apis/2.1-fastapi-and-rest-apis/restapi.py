@@ -87,8 +87,7 @@ class sqlite_database:
             sqlite_connection.commit()
         return (f'{self.db_name}: Mock Data Created')
     
-    def fetch_all_data(self, limit = 100):
-        self.limit = limit
+    def fetch_all_data(self):
         rows = [] 
         with sqlite3.connect(self.db_name) as sqlite_connection:
             sqlite_connection.row_factory = sqlite3.Row
@@ -100,13 +99,30 @@ class sqlite_database:
                     TICKET_LOGS.LOG_ID, TICKET_LOGS.TICKET_STATUS AS TICKET_LOGS__TICKET_STATUS, TICKET_LOGS.ENGINEER_ID as TICKET_LOGS__ENGINEER_ID, TICKET_LOGS.ENGINEER AS TICKET_LOGS__ENGINEER, TICKET_LOGS.TICKET_COMMENTS AS TICKET_LOGS__TICKET_COMMENTS, TICKET_LOGS.INSERTED_AT AS TICKET_LOGS__INSERTED_AT, TICKET_LOGS.IS_VALID AS TICKET_LOGS__IS_VALID 
                 FROM TICKETS
                 JOIN TICKET_LOGS
-                ON TICKETS.TICKET_ID = TICKET_LOGS.TICKET_ID LIMIT ?
-            """,(self.limit,),)
+                ON TICKETS.TICKET_ID = TICKET_LOGS.TICKET_ID 
+            """)
 
             for row in sqldb_cursor.fetchall():
                 rows.append(dict(row))
 
             return rows
+    def fetch_latest_ticket_engineer(self, ticket_id: int):
+        with sqlite3.connect(self.db_name) as sqlite_connection:
+            sqlite_connection.row_factory = sqlite3.Row
+            sqldb_cursor = sqlite_connection.cursor()
+
+            sqldb_cursor.execute("""
+                SELECT ENGINEER_ID, ENGINEER
+                FROM TICKET_LOGS
+                WHERE TICKET_ID = ?
+                ORDER BY LOG_ID DESC
+                LIMIT 1
+            """, (ticket_id,))
+
+            row = sqldb_cursor.fetchone()
+            if row:
+                return {"engineer_id": row["ENGINEER_ID"], "engineer": row["ENGINEER"]}
+            return None
 
     def is_engineer_available(self, engineer_id):
         self.engineer_id = engineer_id
@@ -189,11 +205,10 @@ class sqlite_database:
 class ladybug_database:
     def __init__(self,db_name):
         self.db_name = db_name
+        self.db = ladybug.Database(self.db_name )
     
     def initialize_db (self):
-        db = ladybug.Database(self.db_name )
-        ladybug_connection = ladybug.Connection(db)
-
+        ladybug_connection = ladybug.Connection(self.db)
         ladybug_connection.execute("""
             CREATE NODE TABLE IF NOT EXISTS ENGINEER (
                 ID INT64,
@@ -230,8 +245,7 @@ class ladybug_database:
         return (f'{self.db_name}: Initialized')
 
     def clear_all_data(self):
-        db = ladybug.Database(self.db_name )
-        ladybug_connection = ladybug.Connection(db)
+        ladybug_connection = ladybug.Connection(self.db)
 
         ladybug_connection.execute("""DROP TABLE IF EXISTS REPORTS_TO""")
         ladybug_connection.execute("""DROP TABLE IF EXISTS OWNED_BY""")
@@ -242,8 +256,7 @@ class ladybug_database:
         return (f'{self.db_name}: Cleared')
 
     def load_mock_data(self):
-        db = ladybug.Database(self.db_name )
-        ladybug_connection = ladybug.Connection(db)
+        ladybug_connection = ladybug.Connection(self.db)
         ladybug_connection.execute("""
             MERGE (e1: ENGINEER {ID: 1})
             SET e1.NAME = 'Aakash', e1.ROLE = 'DATABASE', e1.INSERTED_AT = current_timestamp(), 
@@ -312,8 +325,7 @@ class ladybug_database:
 
     def fetch_escalation_managers(self, engineer_id):
         self.engineer_id = engineer_id
-        db = ladybug.Database(self.db_name )
-        ladybug_connection = ladybug.Connection(db)
+        ladybug_connection = ladybug.Connection(self.db)
 
         result = ladybug_connection.execute("""
             MATCH (emp:ENGINEER {ID : $eng_id }) -[:REPORTS_TO] -> (mgr:ENGINEER)
@@ -327,8 +339,7 @@ class ladybug_database:
 
     def fetch_all_data(self, limit = 100):
         self.limit = limit
-        db = ladybug.Database(self.db_name )
-        ladybug_connection = ladybug.Connection(db)
+        ladybug_connection = ladybug.Connection(self.db)
 
         result = ladybug_connection.execute(f"""
             MATCH (NODES) -[RELATIONSHIPS]-> (M_NODES)
@@ -350,8 +361,7 @@ class ladybug_database:
         self.service_id = service_id
         self.engineer_working = engineer_working
 
-        db = ladybug.Database(self.db_name )
-        ladybug_connection = ladybug.Connection(db)
+        ladybug_connection = ladybug.Connection(self.db)
 
         ladybug_connection.execute("""
             MERGE (eng:ENGINEER {ID: $engineer_id})
@@ -386,8 +396,7 @@ class ladybug_database:
         return result
 
     def fetch_service_owner(self, service_name):
-        db = ladybug.Database(self.db_name)
-        ladybug_connection = ladybug.Connection(db)
+        ladybug_connection = ladybug.Connection(self.db)
 
         result = ladybug_connection.execute("""
             MATCH (s:SERVICE {NAME: $service_name})-[:OWNED_BY]->(eng:ENGINEER)
@@ -534,8 +543,18 @@ class main:
                 raise ValueError(
                     f"No available engineer found for service: {create_ticket_data.service_name}"
                 )
+        else:
+            if create_ticket_data.engineer_id is None or create_ticket_data.engineer is None:
+                existing_eng = self.sqlite_database.fetch_latest_ticket_engineer(
+                    create_ticket_data.ticket_id
+                )
+                if not existing_eng:
+                    raise ValueError(f"Ticket ID {create_ticket_data.ticket_id} not found")
+                if create_ticket_data.engineer_id is None:
+                    create_ticket_data.engineer_id = existing_eng["engineer_id"]
+                if create_ticket_data.engineer is None:
+                    create_ticket_data.engineer = existing_eng["engineer"]
 
-        # 2. Insert/update ticket in SQLite (log_id=None forces a new log insert)
         result = self.sqlite_database.add_ticket(
             title=create_ticket_data.title,
             service_name=create_ticket_data.service_name,
