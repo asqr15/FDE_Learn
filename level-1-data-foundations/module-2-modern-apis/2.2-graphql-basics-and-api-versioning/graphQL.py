@@ -414,16 +414,6 @@ class rest_api_server:
             self.file_id = file_id
             return (self.neo4j_db.specific_folder_path(self.user_name,self.file_id))
 
-        @self.api.post("/create_file", status_code=201)
-        def create_file(file_data: in_schema_filecreate):
-            try:
-                return {"status": "created", "file": self.neo4j_db.create_file(file_data)}
-            except ValueError as e:
-                raise HTTPException(status_code=404, detail=str(e))
-            except Exception as e:
-                raise HTTPException(status_code=400, detail=str(e))
-
-
         @self.api.post("/create_directory", status_code=201)
         def create_directory(dir_data: in_schema_directorycreate):
             try:
@@ -483,4 +473,3 @@ class rest_api_server:
 
 server = rest_api_server(neo4j_database())
 app = server.api
-
